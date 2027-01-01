@@ -127,6 +127,7 @@ private fun decode(raw:String):StoreData {
         items(sales.sortedByDescending{it.createdAt}.take(8)){SaleRow(it)}
     }
 }
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun ProductScreen(modifier:Modifier,products:List<Product>,categories:List<Category>,onAdd:()->Unit,onEdit:(Product)->Unit,onDelete:(Product)->Unit){
     var query by remember{mutableStateOf("")};var category by remember{mutableStateOf("")}
     val list=products.filter{it.name.contains(query,true)&&(category.isBlank()||it.categoryId==category)}
@@ -174,6 +175,7 @@ private fun decode(raw:String):StoreData {
     }
 }
 @Composable private fun SaleRow(s:Sale){Card{Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(s.productName,fontWeight=FontWeight.SemiBold);Text(day(s.createdAt)+" · "+s.qty+" unit",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)};Column(horizontalAlignment=Alignment.End){Text(money(s.total),fontWeight=FontWeight.Bold);Text("Laba/rugi "+money(s.profit),fontSize=12.sp,color=if(s.profit>=0)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)}}}}
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun ReportScreen(modifier:Modifier,sales:List<Sale>){
     var period by remember{mutableStateOf("Harian")};val now=System.currentTimeMillis();val start=java.util.Calendar.getInstance().apply{timeInMillis=now;set(java.util.Calendar.HOUR_OF_DAY,0);set(java.util.Calendar.MINUTE,0);set(java.util.Calendar.SECOND,0);set(java.util.Calendar.MILLISECOND,0)}
     when(period){"Mingguan"->start.set(java.util.Calendar.DAY_OF_WEEK,java.util.Calendar.MONDAY);"Bulanan"->start.set(java.util.Calendar.DAY_OF_MONTH,1)}
@@ -183,6 +185,6 @@ private fun decode(raw:String):StoreData {
     }
 }
 @Composable private fun CategoryScreen(modifier:Modifier,categories:List<Category>,products:List<Product>,onAdd:()->Unit,onDelete:(Category)->Unit){
-    Column(modifier.fillMaxSize().padding(14.dp)){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("Kategori",fontSize=22.sp,fontWeight=FontWeight.Bold);Button(onClick=onAdd){Icon(Icons.Default.Add,null);Text("Tambah")}};LazyColumn{items(categories){c->ListItem(headlineContent={Text(c.name)},supportingContent={Text(products.count{it.categoryId==c.id}.toString()+" barang")},trailingContent={IconButton(onClick={onDelete(c)}){Icon(Icons.Default.Delete,"Hapus")}});HorizontalDivider()}}}
+    Column(modifier.fillMaxSize().padding(14.dp)){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("Kategori",fontSize=22.sp,fontWeight=FontWeight.Bold);Button(onClick=onAdd){Icon(Icons.Default.Add,null);Text("Tambah")}};LazyColumn{items(categories){c->ListItem(headlineContent={Text(c.name)},supportingContent={Text(products.count{it.categoryId==c.id}.toString()+" barang")},trailingContent={IconButton(onClick={onDelete(c)}){Icon(Icons.Default.Delete,"Hapus")}});Divider()}}}
 }
 @Composable private fun CategoryDialog(onDismiss:()->Unit,onSave:(String)->Unit){var name by remember{mutableStateOf("")};AlertDialog(onDismissRequest=onDismiss,title={Text("Kategori baru")},text={OutlinedTextField(name,{name=it},label={Text("Nama kategori")},singleLine=true)},confirmButton={TextButton(onClick={if(name.isNotBlank())onSave(name.trim())}){Text("Simpan")}},dismissButton={TextButton(onClick=onDismiss){Text("Batal")}})}
